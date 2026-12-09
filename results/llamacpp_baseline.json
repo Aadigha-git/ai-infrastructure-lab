@@ -1,0 +1,11 @@
+{
+  "runtime": "llama.cpp",
+  "runs": 10,
+  "latency_p50": 3.432313562501804,
+  "latency_p95": 3.6856314539531008,
+  "generation_tps_median": 60.451841874174995,
+  "generation_tps_p5": 56.394982020866095,
+  "prompt_tps_median": 1118.8548777964982,
+  "average_prompt_tokens": 155,
+  "average_generated_tokens": 200
+}

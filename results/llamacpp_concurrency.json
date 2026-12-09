@@ -1,0 +1,143 @@
+{
+  "summary": {
+    "runtime": "llama.cpp",
+    "concurrency": 4,
+    "trials": 3,
+    "requests": 12,
+    "latency_p50": 4.74990624950442,
+    "latency_p95": 4.7686434525880035,
+    "individual_generation_tps_median": 44.97786974264248,
+    "aggregate_tps_median": 168.40334220204358
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "wall_time": 4.750499541987665,
+      "aggregate_tps": 168.40334220204358,
+      "requests": [
+        {
+          "request_id": "1-0",
+          "latency": 4.74990045800223,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 407.59735799885743,
+          "generation_tps": 44.88520664788254,
+          "cache_tokens": 0
+        },
+        {
+          "request_id": "1-1",
+          "latency": 4.749917000008281,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 407.10216982250984,
+          "generation_tps": 44.88679617672766,
+          "cache_tokens": 0
+        },
+        {
+          "request_id": "1-2",
+          "latency": 4.74991204100661,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 406.1647493771608,
+          "generation_tps": 44.89119074673,
+          "cache_tokens": 0
+        },
+        {
+          "request_id": "1-3",
+          "latency": 4.7498020000057295,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 406.62120193385203,
+          "generation_tps": 44.88903385715903,
+          "cache_tokens": 0
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "wall_time": 4.696434416982811,
+      "aggregate_tps": 170.34199330179382,
+      "requests": [
+        {
+          "request_id": "2-0",
+          "latency": 4.675532875000499,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 755.9568806957184,
+          "generation_tps": 44.17185648985568,
+          "cache_tokens": 0
+        },
+        {
+          "request_id": "2-1",
+          "latency": 4.6754242919851094,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 755.4936883558792,
+          "generation_tps": 44.171650590257556,
+          "cache_tokens": 0
+        },
+        {
+          "request_id": "2-2",
+          "latency": 4.69634179098648,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 700.5118700909011,
+          "generation_tps": 45.80217327859781,
+          "cache_tokens": 0
+        },
+        {
+          "request_id": "2-3",
+          "latency": 4.695852166012628,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 701.0571057933814,
+          "generation_tps": 45.801888648934046,
+          "cache_tokens": 0
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "wall_time": 4.768985000002431,
+      "aggregate_tps": 167.75058004996708,
+      "requests": [
+        {
+          "request_id": "3-0",
+          "latency": 4.768791791982949,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 362.47395610354766,
+          "generation_tps": 45.06757985510886,
+          "cache_tokens": 0
+        },
+        {
+          "request_id": "3-1",
+          "latency": 4.768413790996419,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 363.0158326354092,
+          "generation_tps": 45.06454873855497,
+          "cache_tokens": 0
+        },
+        {
+          "request_id": "3-2",
+          "latency": 4.7685220839921385,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 362.2361665715916,
+          "generation_tps": 45.06871280132625,
+          "cache_tokens": 0
+        },
+        {
+          "request_id": "3-3",
+          "latency": 4.768316125002457,
+          "prompt_tokens": 127,
+          "generated_tokens": 200,
+          "prompt_tps": 362.8405558603035,
+          "generation_tps": 45.065110025673526,
+          "cache_tokens": 0
+        }
+      ]
+    }
+  ]
+}

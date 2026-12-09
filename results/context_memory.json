@@ -1,0 +1,42 @@
+[
+  {
+    "context": 1024,
+    "load_seconds": 0.663575458,
+    "prompt_tokens": 181,
+    "generated_tokens": 128,
+    "generation_tps": 55.73769492408134,
+    "system_available_drop_gb": 1.396148681640625,
+    "swap_increase_gb": 0,
+    "memory_samples": 31
+  },
+  {
+    "context": 2048,
+    "load_seconds": 0.6900645,
+    "prompt_tokens": 181,
+    "generated_tokens": 128,
+    "generation_tps": 58.7346985785744,
+    "system_available_drop_gb": 0.4836273193359375,
+    "swap_increase_gb": 0,
+    "memory_samples": 30
+  },
+  {
+    "context": 4096,
+    "load_seconds": 0.661447875,
+    "prompt_tokens": 181,
+    "generated_tokens": 128,
+    "generation_tps": 58.97780407204876,
+    "system_available_drop_gb": 1.0707550048828125,
+    "swap_increase_gb": 0,
+    "memory_samples": 29
+  },
+  {
+    "context": 8192,
+    "load_seconds": 0.682847458,
+    "prompt_tokens": 181,
+    "generated_tokens": 128,
+    "generation_tps": 58.8542818559146,
+    "system_available_drop_gb": 0.936981201171875,
+    "swap_increase_gb": 0,
+    "memory_samples": 29
+  }
+]

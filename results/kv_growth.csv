@@ -1,0 +1,5 @@
+context,target_prompt_tokens,actual_prompt_tokens,cached_prompt_tokens,uncached_prompt_tokens,generated_tokens,prompt_tps,generation_tps,available_memory_drop_gb,swap_increase_gb,memory_samples
+1024,716,710,,,64,,52.561122836986605,1.467193603515625,0,35
+2048,1433,1386,,,64,,55.58001655242367,1.04486083984375,0,57
+4096,2867,2840,,,64,,55.24308684558521,1.2344970703125,0,75
+8192,5734,5698,,,64,,53.20059784171825,1.3300628662109375,0,161

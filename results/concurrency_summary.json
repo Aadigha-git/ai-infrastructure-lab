@@ -1,0 +1,23 @@
+{
+  "1": {
+    "requests": 3,
+    "latency_p50": 3.596698084002128,
+    "latency_p95": 3.6832215333968636,
+    "individual_generation_tps_median": 57.73722058793811,
+    "aggregate_tps_median": 55.6054479298164
+  },
+  "2": {
+    "requests": 6,
+    "latency_p50": 3.997535937509383,
+    "latency_p95": 4.0657567084926995,
+    "individual_generation_tps_median": 51.785586627725436,
+    "aggregate_tps_median": 100.05147961248453
+  },
+  "4": {
+    "requests": 12,
+    "latency_p50": 5.646736500013503,
+    "latency_p95": 5.667559635583894,
+    "individual_generation_tps_median": 37.529472363989,
+    "aggregate_tps_median": 141.64275122604403
+  }
+}

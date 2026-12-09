@@ -1,0 +1,35 @@
+[project]
+name = "local-inference-platform"
+version = "0.1.0"
+description = "Benchmarking, observability, and deployment automation for local LLM inference on Apple Silicon."
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.32,<3",
+    "psutil>=6,<8",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.11,<1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra"
+pythonpath = ["src"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/local_inference_platform"]

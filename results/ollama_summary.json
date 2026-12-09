@@ -1,0 +1,9 @@
+{
+  "model": "qwen2.5:3b",
+  "runs": 10,
+  "latency_p50": 3.5455685414926847,
+  "latency_p95": 3.6255937877955144,
+  "generation_tps_median": 58.37178153787727,
+  "generation_tps_p95": 59.198004345314345,
+  "prompt_tps_median": 6137.062317274025
+}

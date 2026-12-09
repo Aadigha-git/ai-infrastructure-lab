@@ -1,0 +1,58 @@
+[
+  {
+    "context": 1024,
+    "target_prompt_tokens": 716,
+    "actual_prompt_tokens": 710,
+    "cached_prompt_tokens": null,
+    "uncached_prompt_tokens": null,
+    "generated_tokens": 64,
+    "prompt_tps": null,
+    "generation_tps": 52.561122836986605,
+    "available_memory_drop_gb": 1.467193603515625,
+    "swap_increase_gb": 0,
+    "memory_samples": 35,
+    "ollama_status": "NAME          ID              SIZE      PROCESSOR    CONTEXT    UNTIL              \nqwen2.5:3b    357c53fb659c    2.0 GB    100% GPU     1024       9 minutes from now"
+  },
+  {
+    "context": 2048,
+    "target_prompt_tokens": 1433,
+    "actual_prompt_tokens": 1386,
+    "cached_prompt_tokens": null,
+    "uncached_prompt_tokens": null,
+    "generated_tokens": 64,
+    "prompt_tps": null,
+    "generation_tps": 55.58001655242367,
+    "available_memory_drop_gb": 1.04486083984375,
+    "swap_increase_gb": 0,
+    "memory_samples": 57,
+    "ollama_status": "NAME          ID              SIZE      PROCESSOR    CONTEXT    UNTIL              \nqwen2.5:3b    357c53fb659c    2.1 GB    100% GPU     2048       9 minutes from now"
+  },
+  {
+    "context": 4096,
+    "target_prompt_tokens": 2867,
+    "actual_prompt_tokens": 2840,
+    "cached_prompt_tokens": null,
+    "uncached_prompt_tokens": null,
+    "generated_tokens": 64,
+    "prompt_tps": null,
+    "generation_tps": 55.24308684558521,
+    "available_memory_drop_gb": 1.2344970703125,
+    "swap_increase_gb": 0,
+    "memory_samples": 75,
+    "ollama_status": "NAME          ID              SIZE      PROCESSOR    CONTEXT    UNTIL              \nqwen2.5:3b    357c53fb659c    2.2 GB    100% GPU     4096       9 minutes from now"
+  },
+  {
+    "context": 8192,
+    "target_prompt_tokens": 5734,
+    "actual_prompt_tokens": 5698,
+    "cached_prompt_tokens": null,
+    "uncached_prompt_tokens": null,
+    "generated_tokens": 64,
+    "prompt_tps": null,
+    "generation_tps": 53.20059784171825,
+    "available_memory_drop_gb": 1.3300628662109375,
+    "swap_increase_gb": 0,
+    "memory_samples": 161,
+    "ollama_status": "NAME          ID              SIZE      PROCESSOR    CONTEXT    UNTIL              \nqwen2.5:3b    357c53fb659c    2.4 GB    100% GPU     8192       9 minutes from now"
+  }
+]
