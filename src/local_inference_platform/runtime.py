@@ -1,4 +1,5 @@
 import os
+import time
 from dataclasses import dataclass
 from typing import Literal
 
@@ -75,4 +76,77 @@ def check_runtime(config: RuntimeConfig) -> HealthReport:
         return HealthReport(
             status="unreachable",
             message=f"Could not connect to inference runtime: {exc}",
+        )
+
+
+@dataclass
+class SmokeTestReport:
+    status: Literal["passed", "failed", "unreachable"]
+    message: str
+    model_id: str
+    latency_seconds: float | None = None
+
+
+def run_smoke_test(config: RuntimeConfig) -> SmokeTestReport:
+    payload = {
+        "model": config.expected_model,
+        "messages": [
+            {
+                "role": "user",
+                "content": "Reply with exactly: inference-ok",
+            }
+        ],
+        "temperature": 0,
+        "max_tokens": 16,
+        "stream": False,
+    }
+
+    start = time.monotonic()
+
+    try:
+        response = requests.post(
+            f"{config.base_url}/v1/chat/completions",
+            json=payload,
+            timeout=config.timeout_seconds,
+        )
+
+        latency = time.monotonic() - start
+
+        if response.status_code != 200:
+            return SmokeTestReport(
+                status="failed",
+                message=f"Inference endpoint returned HTTP {response.status_code}",
+                model_id=config.expected_model,
+                latency_seconds=latency,
+            )
+
+        content = response.json()["choices"][0]["message"]["content"]
+
+        if not isinstance(content, str) or not content.strip():
+            return SmokeTestReport(
+                status="failed",
+                message="Inference returned an empty response",
+                model_id=config.expected_model,
+                latency_seconds=latency,
+            )
+
+        return SmokeTestReport(
+            status="passed",
+            message="Inference smoke test completed successfully",
+            model_id=config.expected_model,
+            latency_seconds=latency,
+        )
+
+    except requests.RequestException as exc:
+        return SmokeTestReport(
+            status="unreachable",
+            message=f"Could not reach inference endpoint: {exc}",
+            model_id=config.expected_model,
+        )
+
+    except (KeyError, IndexError, TypeError, ValueError):
+        return SmokeTestReport(
+            status="failed",
+            message="Inference endpoint returned an invalid response",
+            model_id=config.expected_model,
         )
