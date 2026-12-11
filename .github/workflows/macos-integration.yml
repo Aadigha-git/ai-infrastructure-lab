@@ -54,7 +54,7 @@ jobs:
 
       - name: Upload macOS unit reports
         if: always()
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-unit-reports
           path: reports/
@@ -102,7 +102,7 @@ jobs:
           echo "::warning::Live Metal validation requires apple-silicon-integration.yml on a self-hosted runner."
 
       - name: Upload not_run marker
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-hosted-metal-not-run
           path: reports/macos-hosted-metal-not-run.json

@@ -88,7 +88,7 @@ jobs:
           echo "Skipped/disabled Metal jobs must not be interpreted as Metal success."
 
       - name: Upload gate report
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apple-silicon-metal-not-run
           path: reports/apple-silicon-gate.json
@@ -281,7 +281,7 @@ jobs:
 
       - name: Upload Metal integration artifacts
         if: always()
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apple-silicon-metal-integration
           path: |
@@ -349,7 +349,7 @@ jobs:
 
       - name: Upload Metal conclusion
         if: always()
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apple-silicon-metal-conclusion
           path: reports/apple-silicon-metal-conclusion.json
