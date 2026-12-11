@@ -1,0 +1,110 @@
+name: macOS integration (gated)
+
+# Optional GitHub-hosted macOS unit smoke. Never required by Linux CI.
+# Live Apple Silicon / vLLM-Metal validation lives in
+# apple-silicon-integration.yml (self-hosted runner only).
+#
+# Enable unit smoke by:
+#   1) workflow_dispatch, or
+#   2) labeling a PR with `macos-integration`
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize, opened, reopened]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-integration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos-smoke:
+    name: macOS unit smoke (no Metal required)
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'macos-integration')
+    runs-on: macos-14
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@0c5e2b8115b80b4c7c5ddf6ffdd634974642d182 # v5.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            uv.lock
+            **/pyproject.toml
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --locked --all-groups
+
+      - name: Run portable unit tests on macOS
+        env:
+          LOCAL_INFERENCE_PROFILE: test
+        run: |
+          mkdir -p reports
+          uv run pytest --junitxml=reports/pytest-macos.xml
+
+      - name: Upload macOS unit reports
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: macos-unit-reports
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+  metal-redirect:
+    name: Live Metal uses self-hosted workflow
+    # GitHub-hosted runners do not execute live Metal. Emit an explicit not_run
+    # artifact so this job cannot be mistaken for successful Metal validation.
+    if: >
+      vars.ENABLE_METAL_INTEGRATION == 'true' &&
+      (
+        github.event_name == 'workflow_dispatch' ||
+        contains(github.event.pull_request.labels.*.name, 'macos-integration')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Record Metal not_run on GitHub-hosted path
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          payload = {
+              "metal_validation": "not_run",
+              "reason": "GitHub-hosted macos integration does not run live vLLM-Metal",
+              "use_workflow": "apple-silicon-integration.yml",
+              "required_variable": "ENABLE_APPLE_SILICON_INTEGRATION=true",
+              "required_runner_labels": [
+                  "self-hosted",
+                  "macOS",
+                  "ARM64",
+                  "apple-silicon-metal",
+              ],
+              "note": "This job is not a successful Metal validation.",
+          }
+          Path("reports/macos-hosted-metal-not-run.json").write_text(
+              json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(payload, indent=2))
+          PY
+          echo "::warning::Live Metal validation requires apple-silicon-integration.yml on a self-hosted runner."
+
+      - name: Upload not_run marker
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: macos-hosted-metal-not-run
+          path: reports/macos-hosted-metal-not-run.json
+          if-no-files-found: error
+          retention-days: 14

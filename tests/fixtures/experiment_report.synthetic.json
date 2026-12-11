@@ -1,0 +1,729 @@
+{
+  "experiment_schema_version": "1.0",
+  "measurement_kind": "synthetic",
+  "timestamp": "2026-01-01T00:00:00+00:00",
+  "manifest": {
+    "name": "fixture-vllm-vs-llama",
+    "prompt_dataset": "synthetic-default",
+    "concurrency": 1,
+    "warmup_count": 1,
+    "trial_count": 1,
+    "prompt_chars": 64,
+    "output_tokens": 8,
+    "temperature": 0.0,
+    "seed": 42,
+    "stream": false,
+    "arms": [
+      {
+        "runtime_name": "vllm-metal",
+        "base_url": "http://127.0.0.1:8000",
+        "model": "fixture-model",
+        "model_revision": "rev-fixture",
+        "quantization": "4bit",
+        "runtime_args": [],
+        "stream": null,
+        "arm_id": "vllm-metal",
+        "timeout_seconds": null
+      },
+      {
+        "runtime_name": "llama.cpp",
+        "base_url": "http://127.0.0.1:8080",
+        "model": "fixture-model",
+        "model_revision": "rev-fixture",
+        "quantization": "4bit",
+        "runtime_args": [],
+        "stream": null,
+        "arm_id": "llama.cpp",
+        "timeout_seconds": null
+      }
+    ],
+    "ignore_eos": true,
+    "min_tokens": null,
+    "prompt_diversity": true,
+    "hardware_fingerprint": null,
+    "notes": [
+      "SYNTHETIC FIXTURE manifest for unit tests only."
+    ]
+  },
+  "hardware_fingerprint": "fixturefingerprint",
+  "platform": {
+    "python_version": "3.12.0",
+    "system": "Linux",
+    "machine": "x86_64",
+    "apple_chip": null,
+    "unified_memory_bytes": null,
+    "macos_version": null,
+    "runtime_args": [],
+    "field_provenance": {
+      "python_version": "synthetic"
+    }
+  },
+  "arms": [
+    {
+      "arm_id": "vllm-metal",
+      "runtime_name": "vllm-metal",
+      "model": "fixture-model",
+      "model_revision": "rev-fixture",
+      "quantization": "4bit",
+      "base_url": "http://127.0.0.1:8000",
+      "runtime_args": [],
+      "hardware_fingerprint": "d3966677016b2935",
+      "cold": {
+        "status": "passed",
+        "timestamp": "2026-12-09T19:18:32.530657+00:00",
+        "config": {
+          "base_url": "http://127.0.0.1:8000",
+          "model": "fixture-model",
+          "concurrency": 1,
+          "trials": 1,
+          "warmup_requests": 0,
+          "prompt_chars": 64,
+          "output_tokens": 8,
+          "timeout_seconds": 120.0,
+          "seed": 42,
+          "temperature": 0.0,
+          "stream": false,
+          "results_dir": "/tmp/exp-raw",
+          "runtime_name": "vllm-metal",
+          "prompt_diversity": true,
+          "ignore_eos": true,
+          "min_tokens": 8,
+          "model_revision": "rev-fixture",
+          "runtime_args": [],
+          "prefix_cache_state": "unverified",
+          "cache_policy": {
+            "prefix_cache": "unverified",
+            "prompt_diversity": true,
+            "note": "Prefix caching was not verified against the runtime; do not assume it is disabled unless prefix_cache is 'disabled'."
+          },
+          "schema_version": "1.1",
+          "experiment_phase": "cold",
+          "prompt_dataset": "synthetic-default",
+          "quantization": "4bit",
+          "experiment_name": "fixture-vllm-vs-llama",
+          "arm_id": "vllm-metal"
+        },
+        "platform": {
+          "python_version": "3.12.13",
+          "platform": "macOS-26.7.3-arm64-arm-64bit",
+          "system": "Darwin",
+          "machine": "arm64",
+          "processor": "arm",
+          "runtime_args": [],
+          "apple_chip": "Apple M5",
+          "unified_memory_bytes": 17179869184,
+          "macos_version": "26.7.3",
+          "field_provenance": {
+            "python_version": "measured",
+            "platform": "measured",
+            "system": "measured",
+            "machine": "measured",
+            "processor": "measured",
+            "runtime_args": "unavailable",
+            "apple_chip": "measured",
+            "unified_memory_bytes": "measured",
+            "macos_version": "measured"
+          }
+        },
+        "model_id": "fixture-model",
+        "runtime_name": "vllm-metal",
+        "runtime_version": null,
+        "summary": {
+          "request_count": 1,
+          "latency_p50_seconds": 0.11,
+          "latency_p95_seconds": 0.11,
+          "latency_mean_seconds": 0.11,
+          "throughput_aggregate_median_tps": 174072.07311488033,
+          "ttft_p50_seconds": null,
+          "ttft_p95_seconds": null,
+          "output_tokens_total": 8,
+          "early_eos_count": 0,
+          "incomplete_trial_count": 0
+        },
+        "trials": [
+          {
+            "trial": 1,
+            "wall_seconds": 4.595797508955002e-05,
+            "aggregate_throughput_tps": 174072.07311488033,
+            "requests": [
+              {
+                "request_id": "1-0",
+                "trial": 1,
+                "latency_seconds": 0.11,
+                "ttft_seconds": null,
+                "output_token_count": 8,
+                "prompt_token_count": 16,
+                "status": "ok",
+                "error": null,
+                "finish_reason": "length",
+                "early_eos": false
+              }
+            ],
+            "incomplete": false
+          }
+        ],
+        "failure_reason": null,
+        "schema_version": "1.1",
+        "model_revision": "rev-fixture",
+        "cache_policy": {
+          "prefix_cache": "unverified",
+          "prompt_diversity": true,
+          "note": "Prefix caching was not verified against the runtime; do not assume it is disabled unless prefix_cache is 'disabled'."
+        },
+        "metric_provenance": {
+          "latency_p50_seconds": "synthetic",
+          "latency_p95_seconds": "synthetic",
+          "latency_mean_seconds": "synthetic",
+          "throughput_aggregate_median_tps": "synthetic",
+          "ttft_p50_seconds": "unavailable",
+          "ttft_p95_seconds": "unavailable",
+          "output_tokens_total": "synthetic"
+        },
+        "warnings": [
+          "SYNTHETIC FIXTURE: not a live measurement"
+        ],
+        "quantization": "4bit",
+        "prompt_dataset": "synthetic-default",
+        "experiment_phase": "cold",
+        "measurement_kind": "synthetic"
+      },
+      "warm": {
+        "status": "passed",
+        "timestamp": "2026-12-09T19:18:32.538332+00:00",
+        "config": {
+          "base_url": "http://127.0.0.1:8000",
+          "model": "fixture-model",
+          "concurrency": 1,
+          "trials": 1,
+          "warmup_requests": 1,
+          "prompt_chars": 64,
+          "output_tokens": 8,
+          "timeout_seconds": 120.0,
+          "seed": 42,
+          "temperature": 0.0,
+          "stream": false,
+          "results_dir": "/tmp/exp-raw",
+          "runtime_name": "vllm-metal",
+          "prompt_diversity": true,
+          "ignore_eos": true,
+          "min_tokens": 8,
+          "model_revision": "rev-fixture",
+          "runtime_args": [],
+          "prefix_cache_state": "unverified",
+          "cache_policy": {
+            "prefix_cache": "unverified",
+            "prompt_diversity": true,
+            "note": "Prefix caching was not verified against the runtime; do not assume it is disabled unless prefix_cache is 'disabled'."
+          },
+          "schema_version": "1.1",
+          "experiment_phase": "warm",
+          "prompt_dataset": "synthetic-default",
+          "quantization": "4bit",
+          "experiment_name": "fixture-vllm-vs-llama",
+          "arm_id": "vllm-metal"
+        },
+        "platform": {
+          "python_version": "3.12.13",
+          "platform": "macOS-26.7.3-arm64-arm-64bit",
+          "system": "Darwin",
+          "machine": "arm64",
+          "processor": "arm",
+          "runtime_args": [],
+          "apple_chip": "Apple M5",
+          "unified_memory_bytes": 17179869184,
+          "macos_version": "26.7.3",
+          "field_provenance": {
+            "python_version": "measured",
+            "platform": "measured",
+            "system": "measured",
+            "machine": "measured",
+            "processor": "measured",
+            "runtime_args": "unavailable",
+            "apple_chip": "measured",
+            "unified_memory_bytes": "measured",
+            "macos_version": "measured"
+          }
+        },
+        "model_id": "fixture-model",
+        "runtime_name": "vllm-metal",
+        "runtime_version": null,
+        "summary": {
+          "request_count": 1,
+          "latency_p50_seconds": 0.11,
+          "latency_p95_seconds": 0.11,
+          "latency_mean_seconds": 0.11,
+          "throughput_aggregate_median_tps": 220945.542026432,
+          "ttft_p50_seconds": null,
+          "ttft_p95_seconds": null,
+          "output_tokens_total": 8,
+          "early_eos_count": 0,
+          "incomplete_trial_count": 0
+        },
+        "trials": [
+          {
+            "trial": 1,
+            "wall_seconds": 3.620801726356149e-05,
+            "aggregate_throughput_tps": 220945.542026432,
+            "requests": [
+              {
+                "request_id": "1-0",
+                "trial": 1,
+                "latency_seconds": 0.11,
+                "ttft_seconds": null,
+                "output_token_count": 8,
+                "prompt_token_count": 16,
+                "status": "ok",
+                "error": null,
+                "finish_reason": "length",
+                "early_eos": false
+              }
+            ],
+            "incomplete": false
+          }
+        ],
+        "failure_reason": null,
+        "schema_version": "1.1",
+        "model_revision": "rev-fixture",
+        "cache_policy": {
+          "prefix_cache": "unverified",
+          "prompt_diversity": true,
+          "note": "Prefix caching was not verified against the runtime; do not assume it is disabled unless prefix_cache is 'disabled'."
+        },
+        "metric_provenance": {
+          "latency_p50_seconds": "synthetic",
+          "latency_p95_seconds": "synthetic",
+          "latency_mean_seconds": "synthetic",
+          "throughput_aggregate_median_tps": "synthetic",
+          "ttft_p50_seconds": "unavailable",
+          "ttft_p95_seconds": "unavailable",
+          "output_tokens_total": "synthetic"
+        },
+        "warnings": [
+          "SYNTHETIC FIXTURE: not a live measurement"
+        ],
+        "quantization": "4bit",
+        "prompt_dataset": "synthetic-default",
+        "experiment_phase": "warm",
+        "measurement_kind": "synthetic"
+      },
+      "export_paths": {
+        "cold": null,
+        "warm": null
+      }
+    },
+    {
+      "arm_id": "llama.cpp",
+      "runtime_name": "llama.cpp",
+      "model": "fixture-model",
+      "model_revision": "rev-fixture",
+      "quantization": "4bit",
+      "base_url": "http://127.0.0.1:8080",
+      "runtime_args": [],
+      "hardware_fingerprint": "d3966677016b2935",
+      "cold": {
+        "status": "passed",
+        "timestamp": "2026-12-09T19:18:32.543369+00:00",
+        "config": {
+          "base_url": "http://127.0.0.1:8080",
+          "model": "fixture-model",
+          "concurrency": 1,
+          "trials": 1,
+          "warmup_requests": 0,
+          "prompt_chars": 64,
+          "output_tokens": 8,
+          "timeout_seconds": 120.0,
+          "seed": 42,
+          "temperature": 0.0,
+          "stream": false,
+          "results_dir": "/tmp/exp-raw",
+          "runtime_name": "llama.cpp",
+          "prompt_diversity": true,
+          "ignore_eos": true,
+          "min_tokens": 8,
+          "model_revision": "rev-fixture",
+          "runtime_args": [],
+          "prefix_cache_state": "unverified",
+          "cache_policy": {
+            "prefix_cache": "unverified",
+            "prompt_diversity": true,
+            "note": "Prefix caching was not verified against the runtime; do not assume it is disabled unless prefix_cache is 'disabled'."
+          },
+          "schema_version": "1.1",
+          "experiment_phase": "cold",
+          "prompt_dataset": "synthetic-default",
+          "quantization": "4bit",
+          "experiment_name": "fixture-vllm-vs-llama",
+          "arm_id": "llama.cpp"
+        },
+        "platform": {
+          "python_version": "3.12.13",
+          "platform": "macOS-26.7.3-arm64-arm-64bit",
+          "system": "Darwin",
+          "machine": "arm64",
+          "processor": "arm",
+          "runtime_args": [],
+          "apple_chip": "Apple M5",
+          "unified_memory_bytes": 17179869184,
+          "macos_version": "26.7.3",
+          "field_provenance": {
+            "python_version": "measured",
+            "platform": "measured",
+            "system": "measured",
+            "machine": "measured",
+            "processor": "measured",
+            "runtime_args": "unavailable",
+            "apple_chip": "measured",
+            "unified_memory_bytes": "measured",
+            "macos_version": "measured"
+          }
+        },
+        "model_id": "fixture-model",
+        "runtime_name": "llama.cpp",
+        "runtime_version": null,
+        "summary": {
+          "request_count": 1,
+          "latency_p50_seconds": 0.17,
+          "latency_p95_seconds": 0.17,
+          "latency_mean_seconds": 0.17,
+          "throughput_aggregate_median_tps": 220185.39590016927,
+          "ttft_p50_seconds": null,
+          "ttft_p95_seconds": null,
+          "output_tokens_total": 8,
+          "early_eos_count": 0,
+          "incomplete_trial_count": 0
+        },
+        "trials": [
+          {
+            "trial": 1,
+            "wall_seconds": 3.633301821537316e-05,
+            "aggregate_throughput_tps": 220185.39590016927,
+            "requests": [
+              {
+                "request_id": "1-0",
+                "trial": 1,
+                "latency_seconds": 0.17,
+                "ttft_seconds": null,
+                "output_token_count": 8,
+                "prompt_token_count": 16,
+                "status": "ok",
+                "error": null,
+                "finish_reason": "length",
+                "early_eos": false
+              }
+            ],
+            "incomplete": false
+          }
+        ],
+        "failure_reason": null,
+        "schema_version": "1.1",
+        "model_revision": "rev-fixture",
+        "cache_policy": {
+          "prefix_cache": "unverified",
+          "prompt_diversity": true,
+          "note": "Prefix caching was not verified against the runtime; do not assume it is disabled unless prefix_cache is 'disabled'."
+        },
+        "metric_provenance": {
+          "latency_p50_seconds": "synthetic",
+          "latency_p95_seconds": "synthetic",
+          "latency_mean_seconds": "synthetic",
+          "throughput_aggregate_median_tps": "synthetic",
+          "ttft_p50_seconds": "unavailable",
+          "ttft_p95_seconds": "unavailable",
+          "output_tokens_total": "synthetic"
+        },
+        "warnings": [
+          "SYNTHETIC FIXTURE: not a live measurement"
+        ],
+        "quantization": "4bit",
+        "prompt_dataset": "synthetic-default",
+        "experiment_phase": "cold",
+        "measurement_kind": "synthetic"
+      },
+      "warm": {
+        "status": "passed",
+        "timestamp": "2026-12-09T19:18:32.547894+00:00",
+        "config": {
+          "base_url": "http://127.0.0.1:8080",
+          "model": "fixture-model",
+          "concurrency": 1,
+          "trials": 1,
+          "warmup_requests": 1,
+          "prompt_chars": 64,
+          "output_tokens": 8,
+          "timeout_seconds": 120.0,
+          "seed": 42,
+          "temperature": 0.0,
+          "stream": false,
+          "results_dir": "/tmp/exp-raw",
+          "runtime_name": "llama.cpp",
+          "prompt_diversity": true,
+          "ignore_eos": true,
+          "min_tokens": 8,
+          "model_revision": "rev-fixture",
+          "runtime_args": [],
+          "prefix_cache_state": "unverified",
+          "cache_policy": {
+            "prefix_cache": "unverified",
+            "prompt_diversity": true,
+            "note": "Prefix caching was not verified against the runtime; do not assume it is disabled unless prefix_cache is 'disabled'."
+          },
+          "schema_version": "1.1",
+          "experiment_phase": "warm",
+          "prompt_dataset": "synthetic-default",
+          "quantization": "4bit",
+          "experiment_name": "fixture-vllm-vs-llama",
+          "arm_id": "llama.cpp"
+        },
+        "platform": {
+          "python_version": "3.12.13",
+          "platform": "macOS-26.7.3-arm64-arm-64bit",
+          "system": "Darwin",
+          "machine": "arm64",
+          "processor": "arm",
+          "runtime_args": [],
+          "apple_chip": "Apple M5",
+          "unified_memory_bytes": 17179869184,
+          "macos_version": "26.7.3",
+          "field_provenance": {
+            "python_version": "measured",
+            "platform": "measured",
+            "system": "measured",
+            "machine": "measured",
+            "processor": "measured",
+            "runtime_args": "unavailable",
+            "apple_chip": "measured",
+            "unified_memory_bytes": "measured",
+            "macos_version": "measured"
+          }
+        },
+        "model_id": "fixture-model",
+        "runtime_name": "llama.cpp",
+        "runtime_version": null,
+        "summary": {
+          "request_count": 1,
+          "latency_p50_seconds": 0.17,
+          "latency_p95_seconds": 0.17,
+          "latency_mean_seconds": 0.17,
+          "throughput_aggregate_median_tps": 269659.7216699645,
+          "ttft_p50_seconds": null,
+          "ttft_p95_seconds": null,
+          "output_tokens_total": 8,
+          "early_eos_count": 0,
+          "incomplete_trial_count": 0
+        },
+        "trials": [
+          {
+            "trial": 1,
+            "wall_seconds": 2.9667018679901958e-05,
+            "aggregate_throughput_tps": 269659.7216699645,
+            "requests": [
+              {
+                "request_id": "1-0",
+                "trial": 1,
+                "latency_seconds": 0.17,
+                "ttft_seconds": null,
+                "output_token_count": 8,
+                "prompt_token_count": 16,
+                "status": "ok",
+                "error": null,
+                "finish_reason": "length",
+                "early_eos": false
+              }
+            ],
+            "incomplete": false
+          }
+        ],
+        "failure_reason": null,
+        "schema_version": "1.1",
+        "model_revision": "rev-fixture",
+        "cache_policy": {
+          "prefix_cache": "unverified",
+          "prompt_diversity": true,
+          "note": "Prefix caching was not verified against the runtime; do not assume it is disabled unless prefix_cache is 'disabled'."
+        },
+        "metric_provenance": {
+          "latency_p50_seconds": "synthetic",
+          "latency_p95_seconds": "synthetic",
+          "latency_mean_seconds": "synthetic",
+          "throughput_aggregate_median_tps": "synthetic",
+          "ttft_p50_seconds": "unavailable",
+          "ttft_p95_seconds": "unavailable",
+          "output_tokens_total": "synthetic"
+        },
+        "warnings": [
+          "SYNTHETIC FIXTURE: not a live measurement"
+        ],
+        "quantization": "4bit",
+        "prompt_dataset": "synthetic-default",
+        "experiment_phase": "warm",
+        "measurement_kind": "synthetic"
+      },
+      "export_paths": {
+        "cold": null,
+        "warm": null
+      }
+    }
+  ],
+  "compatibility": {
+    "comparable": true,
+    "blocking_differences": [],
+    "non_blocking_differences": [
+      "vllm-metal.cold includes synthetic metrics (fixture data; not a live measurement)",
+      "vllm-metal.warm includes synthetic metrics (fixture data; not a live measurement)",
+      "llama.cpp.cold includes synthetic metrics (fixture data; not a live measurement)",
+      "llama.cpp.warm includes synthetic metrics (fixture data; not a live measurement)",
+      "ignore_eos=true is honored by vLLM-compatible servers and may be ignored by llama-server; early-EOS rates may not be comparable"
+    ],
+    "prompt_dataset": "synthetic-default",
+    "shared_workload": {
+      "concurrency": 1,
+      "warmup_count": 1,
+      "trial_count": 1,
+      "prompt_chars": 64,
+      "output_tokens": 8,
+      "temperature": 0.0,
+      "seed": 42,
+      "stream": false
+    }
+  },
+  "comparison": {
+    "status": "comparable",
+    "measurement_kind": "synthetic",
+    "cold": [
+      {
+        "arm_id": "vllm-metal",
+        "runtime_name": "vllm-metal",
+        "phase": "cold",
+        "status": "passed",
+        "latency_p50_seconds": 0.11,
+        "latency_p95_seconds": 0.11,
+        "latency_mean_seconds": 0.11,
+        "throughput_aggregate_median_tps": 174072.07311488033,
+        "ttft_p50_seconds": null,
+        "ttft_p95_seconds": null,
+        "output_tokens_total": 8,
+        "early_eos_count": 0,
+        "incomplete_trial_count": 0,
+        "metric_provenance": {
+          "latency_p50_seconds": "synthetic",
+          "latency_p95_seconds": "synthetic",
+          "latency_mean_seconds": "synthetic",
+          "throughput_aggregate_median_tps": "synthetic",
+          "ttft_p50_seconds": "unavailable",
+          "ttft_p95_seconds": "unavailable",
+          "output_tokens_total": "synthetic"
+        }
+      },
+      {
+        "arm_id": "llama.cpp",
+        "runtime_name": "llama.cpp",
+        "phase": "cold",
+        "status": "passed",
+        "latency_p50_seconds": 0.17,
+        "latency_p95_seconds": 0.17,
+        "latency_mean_seconds": 0.17,
+        "throughput_aggregate_median_tps": 220185.39590016927,
+        "ttft_p50_seconds": null,
+        "ttft_p95_seconds": null,
+        "output_tokens_total": 8,
+        "early_eos_count": 0,
+        "incomplete_trial_count": 0,
+        "metric_provenance": {
+          "latency_p50_seconds": "synthetic",
+          "latency_p95_seconds": "synthetic",
+          "latency_mean_seconds": "synthetic",
+          "throughput_aggregate_median_tps": "synthetic",
+          "ttft_p50_seconds": "unavailable",
+          "ttft_p95_seconds": "unavailable",
+          "output_tokens_total": "synthetic"
+        }
+      }
+    ],
+    "warm": [
+      {
+        "arm_id": "vllm-metal",
+        "runtime_name": "vllm-metal",
+        "phase": "warm",
+        "status": "passed",
+        "latency_p50_seconds": 0.11,
+        "latency_p95_seconds": 0.11,
+        "latency_mean_seconds": 0.11,
+        "throughput_aggregate_median_tps": 220945.542026432,
+        "ttft_p50_seconds": null,
+        "ttft_p95_seconds": null,
+        "output_tokens_total": 8,
+        "early_eos_count": 0,
+        "incomplete_trial_count": 0,
+        "metric_provenance": {
+          "latency_p50_seconds": "synthetic",
+          "latency_p95_seconds": "synthetic",
+          "latency_mean_seconds": "synthetic",
+          "throughput_aggregate_median_tps": "synthetic",
+          "ttft_p50_seconds": "unavailable",
+          "ttft_p95_seconds": "unavailable",
+          "output_tokens_total": "synthetic"
+        }
+      },
+      {
+        "arm_id": "llama.cpp",
+        "runtime_name": "llama.cpp",
+        "phase": "warm",
+        "status": "passed",
+        "latency_p50_seconds": 0.17,
+        "latency_p95_seconds": 0.17,
+        "latency_mean_seconds": 0.17,
+        "throughput_aggregate_median_tps": 269659.7216699645,
+        "ttft_p50_seconds": null,
+        "ttft_p95_seconds": null,
+        "output_tokens_total": 8,
+        "early_eos_count": 0,
+        "incomplete_trial_count": 0,
+        "metric_provenance": {
+          "latency_p50_seconds": "synthetic",
+          "latency_p95_seconds": "synthetic",
+          "latency_mean_seconds": "synthetic",
+          "throughput_aggregate_median_tps": "synthetic",
+          "ttft_p50_seconds": "unavailable",
+          "ttft_p95_seconds": "unavailable",
+          "output_tokens_total": "synthetic"
+        }
+      }
+    ],
+    "pairwise_warm": [
+      {
+        "left_arm": "vllm-metal",
+        "right_arm": "llama.cpp",
+        "metrics": {
+          "latency_p50_seconds": {
+            "left": 0.11,
+            "right": 0.17,
+            "ratio_right_over_left": 1.5454545454545456
+          },
+          "latency_p95_seconds": {
+            "left": 0.11,
+            "right": 0.17,
+            "ratio_right_over_left": 1.5454545454545456
+          },
+          "latency_mean_seconds": {
+            "left": 0.11,
+            "right": 0.17,
+            "ratio_right_over_left": 1.5454545454545456
+          },
+          "throughput_aggregate_median_tps": {
+            "left": 220945.542026432,
+            "right": 269659.7216699645,
+            "ratio_right_over_left": 1.2204804821891575
+          },
+          "ttft_p50_seconds": {
+            "left": null,
+            "right": null,
+            "ratio_right_over_left": null,
+            "note": "missing metric"
+          }
+        }
+      }
+    ]
+  },
+  "interpretation": "Fixture/synthetic experiment only. Metrics are labeled synthetic and must not be cited as evidence that one runtime is faster.",
+  "raw_export_paths": []
+}

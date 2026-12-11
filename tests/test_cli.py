@@ -1,6 +1,6 @@
 import json
 from dataclasses import asdict
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -8,20 +8,53 @@ from local_inference_platform.benchmark import BenchmarkReport
 from local_inference_platform.cli import build_parser, main
 from local_inference_platform.deployment import DeploymentResult
 from local_inference_platform.runtime import HealthReport, SmokeTestReport
+from tests.fakes import FakeRuntimeAdapter
 
 
 def test_help_lists_commands():
     parser = build_parser()
     help_text = parser.format_help()
 
-    for command in ("status", "deploy", "stop", "smoke-test", "benchmark"):
+    for command in (
+        "status",
+        "deploy",
+        "stop",
+        "smoke-test",
+        "benchmark",
+        "metrics",
+        "release",
+    ):
         assert command in help_text
+
+    with pytest.raises(SystemExit) as exc:
+        main(["benchmark", "--help"])
+    assert exc.value.code == 0
+
+
+def _patch_platform_cli(adapter=None, observer=None):
+    from local_inference_platform.config import load_config
+
+    platform = load_config(profile="test", env={})
+    return (
+        patch("local_inference_platform.cli._load_platform_config", return_value=platform),
+        patch(
+            "local_inference_platform.cli._create_adapter",
+            return_value=adapter or FakeRuntimeAdapter(),
+        ),
+        patch(
+            "local_inference_platform.cli._create_observer",
+            return_value=observer or MagicMock(),
+        ),
+    )
 
 
 def test_status_healthy_human(capsys):
-    health = HealthReport("healthy", "Runtime ready", "test-model")
+    adapter = FakeRuntimeAdapter(
+        health_results=[HealthReport("healthy", "Runtime ready", "test-model")]
+    )
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli(adapter=adapter)
 
-    with patch("local_inference_platform.cli.check_runtime", return_value=health):
+    with platform_patch, adapter_patch, observer_patch:
         code = main(["status"])
 
     assert code == 0
@@ -31,9 +64,10 @@ def test_status_healthy_human(capsys):
 
 
 def test_status_unhealthy_json(capsys):
-    health = HealthReport("unreachable", "Connection refused")
+    adapter = FakeRuntimeAdapter(health_results=[HealthReport("unreachable", "Connection refused")])
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli(adapter=adapter)
 
-    with patch("local_inference_platform.cli.check_runtime", return_value=health):
+    with platform_patch, adapter_patch, observer_patch:
         code = main(["--json", "status"])
 
     assert code == 1
@@ -49,8 +83,15 @@ def test_deploy_success(capsys):
         startup_duration_seconds=1.25,
         log_path="logs/inference-server.log",
     )
+    adapter = FakeRuntimeAdapter()
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli(adapter=adapter)
 
-    with patch("local_inference_platform.cli.DeploymentController") as controller_cls:
+    with (
+        platform_patch,
+        adapter_patch,
+        observer_patch,
+        patch("local_inference_platform.cli.DeploymentController") as controller_cls,
+    ):
         controller_cls.return_value.deploy.return_value = result
         code = main(["--json", "deploy"])
 
@@ -66,8 +107,14 @@ def test_deploy_failure(capsys):
         failure_reason="Port 8000 on 127.0.0.1 is already in use",
         log_path="logs/inference-server.log",
     )
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli()
 
-    with patch("local_inference_platform.cli.DeploymentController") as controller_cls:
+    with (
+        platform_patch,
+        adapter_patch,
+        observer_patch,
+        patch("local_inference_platform.cli.DeploymentController") as controller_cls,
+    ):
         controller_cls.return_value.deploy.return_value = result
         code = main(["deploy"])
 
@@ -81,8 +128,14 @@ def test_deploy_already_running_exits_zero(capsys):
         pid=99,
         failure_reason="Inference server is already running",
     )
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli()
 
-    with patch("local_inference_platform.cli.DeploymentController") as controller_cls:
+    with (
+        platform_patch,
+        adapter_patch,
+        observer_patch,
+        patch("local_inference_platform.cli.DeploymentController") as controller_cls,
+    ):
         controller_cls.return_value.deploy.return_value = result
         code = main(["--json", "deploy"])
 
@@ -92,8 +145,14 @@ def test_deploy_already_running_exits_zero(capsys):
 
 def test_stop_success(capsys):
     result = DeploymentResult(status="stopped", pid=4242, log_path="logs/inference-server.log")
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli()
 
-    with patch("local_inference_platform.cli.DeploymentController") as controller_cls:
+    with (
+        platform_patch,
+        adapter_patch,
+        observer_patch,
+        patch("local_inference_platform.cli.DeploymentController") as controller_cls,
+    ):
         controller_cls.return_value.stop.return_value = result
         code = main(["--json", "stop"])
 
@@ -107,10 +166,16 @@ def test_stop_failure(capsys):
     result = DeploymentResult(
         status="failed",
         pid=4242,
-        failure_reason="Failed to stop process 4242: access denied",
+        failure_reason="Failed to stop runtime: access denied",
     )
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli()
 
-    with patch("local_inference_platform.cli.DeploymentController") as controller_cls:
+    with (
+        platform_patch,
+        adapter_patch,
+        observer_patch,
+        patch("local_inference_platform.cli.DeploymentController") as controller_cls,
+    ):
         controller_cls.return_value.stop.return_value = result
         code = main(["stop"])
 
@@ -119,14 +184,17 @@ def test_stop_failure(capsys):
 
 
 def test_smoke_test_passed(capsys):
-    report = SmokeTestReport(
+    adapter = MagicMock()
+    adapter.smoke_test.return_value = SmokeTestReport(
         status="passed",
         message="ok",
         model_id="test-model",
         latency_seconds=0.12,
     )
+    adapter.validate.return_value = None
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli(adapter=adapter)
 
-    with patch("local_inference_platform.cli.run_smoke_test", return_value=report):
+    with platform_patch, adapter_patch, observer_patch:
         code = main(["--json", "smoke-test"])
 
     assert code == 0
@@ -136,20 +204,23 @@ def test_smoke_test_passed(capsys):
 
 
 def test_smoke_test_unreachable(capsys):
-    report = SmokeTestReport(
+    adapter = MagicMock()
+    adapter.smoke_test.return_value = SmokeTestReport(
         status="unreachable",
         message="down",
         model_id="test-model",
     )
+    adapter.validate.return_value = None
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli(adapter=adapter)
 
-    with patch("local_inference_platform.cli.run_smoke_test", return_value=report):
+    with platform_patch, adapter_patch, observer_patch:
         code = main(["smoke-test"])
 
     assert code == 1
     assert "Status: unreachable" in capsys.readouterr().out
 
 
-def test_benchmark_passed(capsys):
+def test_benchmark_quick_passed(capsys):
     report = BenchmarkReport(
         status="passed",
         message="Completed 2 benchmark run(s)",
@@ -159,33 +230,93 @@ def test_benchmark_passed(capsys):
         mean_latency_seconds=0.15,
         p95_latency_seconds=0.2,
     )
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli()
 
-    with patch("local_inference_platform.cli.run_benchmark", return_value=report) as mock_run:
-        code = main(["--json", "benchmark", "--runs", "2"])
+    with (
+        platform_patch,
+        adapter_patch,
+        observer_patch,
+        patch("local_inference_platform.cli.run_benchmark", return_value=report) as mock_run,
+    ):
+        code = main(["--json", "benchmark", "quick", "--runs", "2"])
 
     assert code == 0
     mock_run.assert_called_once()
     assert mock_run.call_args.kwargs["runs"] == 2
     payload = json.loads(capsys.readouterr().out)
     assert payload["mean_latency_seconds"] == 0.15
+    assert payload["subcommand"] == "quick"
 
 
-def test_benchmark_failed(capsys):
+def test_benchmark_quick_failed(capsys):
     report = BenchmarkReport(
         status="failed",
         message="Inference endpoint returned HTTP 500",
         model_id="test-model",
         runs=3,
     )
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli()
 
-    with patch("local_inference_platform.cli.run_benchmark", return_value=report):
-        code = main(["benchmark"])
+    with (
+        platform_patch,
+        adapter_patch,
+        observer_patch,
+        patch("local_inference_platform.cli.run_benchmark", return_value=report),
+    ):
+        code = main(["benchmark", "quick"])
 
     assert code == 1
     assert "HTTP 500" in capsys.readouterr().out
 
 
-def test_invalid_runtime_config_exits_two(monkeypatch, capsys):
+def test_benchmark_compare_regression_exits_one(tmp_path, capsys):
+    baseline = tmp_path / "baseline.json"
+    candidate = tmp_path / "candidate.json"
+    baseline.write_text(
+        json.dumps(
+            {
+                "status": "passed",
+                "summary": {
+                    "latency_p50_seconds": 1.0,
+                    "latency_p95_seconds": 1.2,
+                    "throughput_aggregate_median_tps": 100.0,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    candidate.write_text(
+        json.dumps(
+            {
+                "status": "passed",
+                "summary": {
+                    "latency_p50_seconds": 2.0,
+                    "latency_p95_seconds": 2.5,
+                    "throughput_aggregate_median_tps": 40.0,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    code = main(
+        [
+            "--json",
+            "benchmark",
+            "compare",
+            "--baseline",
+            str(baseline),
+            "--candidate",
+            str(candidate),
+        ]
+    )
+
+    assert code == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "regression"
+
+
+def test_invalid_platform_config_exits_two(monkeypatch, capsys):
     monkeypatch.setenv("LOCAL_INFERENCE_TIMEOUT_SECONDS", "not-a-float")
 
     code = main(["--json", "status"])
@@ -193,19 +324,68 @@ def test_invalid_runtime_config_exits_two(monkeypatch, capsys):
     assert code == 2
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "failed"
-    assert "Invalid runtime configuration" in payload["failure_reason"]
+    assert "Invalid platform configuration" in payload["failure_reason"]
 
 
-def test_invalid_deployment_config_exits_two(monkeypatch, capsys):
+def test_invalid_runtime_port_exits_two(monkeypatch, capsys):
     monkeypatch.setenv("LOCAL_INFERENCE_PORT", "not-an-int")
 
     code = main(["deploy"])
 
     assert code == 2
-    assert "Invalid deployment configuration" in capsys.readouterr().out
+    assert "Invalid platform configuration" in capsys.readouterr().out
+
+
+def test_invalid_readiness_timeout_exits_two(monkeypatch, capsys):
+    monkeypatch.setenv("LOCAL_INFERENCE_READINESS_TIMEOUT_SECONDS", "not-a-float")
+
+    code = main(["deploy"])
+
+    assert code == 2
+    assert "Invalid platform configuration" in capsys.readouterr().out
 
 
 def test_missing_command_exits_nonzero():
     with pytest.raises(SystemExit) as exc:
         main([])
     assert exc.value.code == 2
+
+
+def test_metrics_command_json(capsys, tmp_path):
+    adapter = FakeRuntimeAdapter(
+        health_results=[HealthReport("healthy", "Runtime ready", "test-model")]
+    )
+    from local_inference_platform.observability.collector import (
+        MetricsCollector,
+        ObservabilityConfig,
+    )
+    from local_inference_platform.observability.models import RuntimeServerMetrics
+
+    observer = MetricsCollector(ObservabilityConfig(log_dir=tmp_path / "obs"))
+    platform_patch, adapter_patch, observer_patch = _patch_platform_cli(
+        adapter=adapter,
+        observer=observer,
+    )
+
+    with (
+        platform_patch,
+        adapter_patch,
+        observer_patch,
+        patch(
+            "local_inference_platform.observability.collector.collect_runtime_server_metrics",
+            return_value=RuntimeServerMetrics(
+                timestamp="t",
+                available=False,
+                source_url="http://127.0.0.1:8000/metrics",
+                error="down",
+            ),
+        ),
+    ):
+        code = main(["--json", "metrics", "--history", "2"])
+
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["command"] == "metrics"
+    assert payload["health"]["status"] == "healthy"
+    assert "application" in payload["snapshot"]
+    assert "inference_server" in payload["snapshot"]

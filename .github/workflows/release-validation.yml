@@ -1,0 +1,116 @@
+name: Release validation
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-release-validation:
+    name: Offline release validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@0c5e2b8115b80b4c7c5ddf6ffdd634974642d182 # v5.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            uv.lock
+            **/pyproject.toml
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --locked --all-groups
+
+      - name: Unit tests
+        env:
+          LOCAL_INFERENCE_PROFILE: test
+        run: |
+          mkdir -p reports
+          uv run pytest --junitxml=reports/pytest-release.xml
+
+      - name: Build package
+        run: |
+          mkdir -p dist
+          uv build
+
+      - name: Offline release validation
+        env:
+          LOCAL_INFERENCE_PROFILE: test
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+        run: uv run python scripts/validate_release.py
+
+      - name: Upload release validation artifacts
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: release-validation-reports
+          path: |
+            reports/
+            dist/
+          if-no-files-found: warn
+          retention-days: 30
+
+  deployment-validation:
+    name: Deployment validation (gated)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: offline-release-validation
+    if: vars.ENABLE_RELEASE_DEPLOYMENT_VALIDATION == 'true'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@0c5e2b8115b80b4c7c5ddf6ffdd634974642d182 # v5.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            uv.lock
+            **/pyproject.toml
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --locked --all-groups
+
+      - name: Require local runtime readiness
+        run: |
+          if [ "${LOCAL_INFERENCE_METAL_READY:-}" != "1" ] && [ "${LOCAL_INFERENCE_RUNTIME_READY:-}" != "1" ]; then
+            echo "Deployment validation is gated. Set repository variable"
+            echo "ENABLE_RELEASE_DEPLOYMENT_VALIDATION=true and provide a runner"
+            echo "with LOCAL_INFERENCE_RUNTIME_READY=1 (or LOCAL_INFERENCE_METAL_READY=1)."
+            echo "This job must not claim deployment success without a real runtime."
+            exit 1
+          fi
+
+      - name: Validate deployment (readiness + smoke)
+        env:
+          LOCAL_INFERENCE_PROFILE: development
+        run: |
+          mkdir -p reports
+          uv run python -m local_inference_platform --json release validate-deployment \
+            --output reports/deployment-validation-report.json
+
+      - name: Upload deployment validation report
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: deployment-validation-report
+          path: reports/deployment-validation-report.json
+          if-no-files-found: warn
+          retention-days: 30

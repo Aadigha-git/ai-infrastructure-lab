@@ -1,0 +1,35 @@
+{
+  "name": "fixture-vllm-vs-llama",
+  "prompt_dataset": "synthetic-default",
+  "concurrency": 1,
+  "warmup_count": 1,
+  "trial_count": 1,
+  "prompt_chars": 64,
+  "output_tokens": 8,
+  "temperature": 0.0,
+  "seed": 42,
+  "stream": false,
+  "ignore_eos": true,
+  "prompt_diversity": true,
+  "notes": [
+    "SYNTHETIC FIXTURE manifest for unit tests only."
+  ],
+  "arms": [
+    {
+      "arm_id": "vllm-metal",
+      "runtime_name": "vllm-metal",
+      "base_url": "http://127.0.0.1:8000",
+      "model": "fixture-model",
+      "model_revision": "rev-fixture",
+      "quantization": "4bit"
+    },
+    {
+      "arm_id": "llama.cpp",
+      "runtime_name": "llama.cpp",
+      "base_url": "http://127.0.0.1:8080",
+      "model": "fixture-model",
+      "model_revision": "rev-fixture",
+      "quantization": "4bit"
+    }
+  ]
+}

@@ -1,4 +1,3 @@
-import os
 import statistics
 import time
 from dataclasses import dataclass, field
@@ -21,7 +20,9 @@ class BenchmarkReport:
 
 
 def benchmark_runs_from_env() -> int:
-    return max(1, int(os.getenv("LOCAL_INFERENCE_BENCHMARK_RUNS", "3")))
+    from local_inference_platform.config import load_config
+
+    return load_config().quick_benchmark_runs
 
 
 def run_benchmark(config: RuntimeConfig, runs: int | None = None) -> BenchmarkReport:
@@ -94,8 +95,10 @@ def run_benchmark(config: RuntimeConfig, runs: int | None = None) -> BenchmarkRe
 
         latencies.append(latency)
 
+    from local_inference_platform.benchmarking.stats import percentile
+
     mean = statistics.fmean(latencies)
-    p95 = statistics.quantiles(latencies, n=20)[18] if len(latencies) >= 2 else latencies[0]
+    p95 = percentile(latencies, 0.95)
 
     return BenchmarkReport(
         status="passed",

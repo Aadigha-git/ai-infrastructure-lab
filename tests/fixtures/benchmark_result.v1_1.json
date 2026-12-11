@@ -1,0 +1,94 @@
+{
+  "status": "passed",
+  "timestamp": "2026-01-01T00:00:00+00:00",
+  "schema_version": "1.1",
+  "config": {
+    "concurrency": 1,
+    "trials": 1,
+    "warmup_requests": 0,
+    "prompt_chars": 32,
+    "output_tokens": 8,
+    "seed": 42,
+    "temperature": 0.0,
+    "stream": false,
+    "prompt_diversity": true,
+    "ignore_eos": true,
+    "min_tokens": 8,
+    "prefix_cache_state": "unverified",
+    "cache_policy": {
+      "prefix_cache": "unverified",
+      "prompt_diversity": true,
+      "note": "Prefix caching was not verified against the runtime; do not assume it is disabled unless prefix_cache is 'disabled'."
+    }
+  },
+  "platform": {
+    "python_version": "3.12.0",
+    "system": "Linux",
+    "machine": "x86_64",
+    "apple_chip": null,
+    "unified_memory_bytes": null,
+    "macos_version": null,
+    "runtime_args": [],
+    "field_provenance": {
+      "python_version": "synthetic",
+      "apple_chip": "unavailable",
+      "unified_memory_bytes": "unavailable",
+      "macos_version": "unavailable",
+      "runtime_args": "unavailable"
+    }
+  },
+  "model_id": "fixture-model",
+  "model_revision": null,
+  "runtime_name": "vllm-metal",
+  "runtime_version": null,
+  "failure_reason": null,
+  "cache_policy": {
+    "prefix_cache": "unverified",
+    "prompt_diversity": true,
+    "note": "Prefix caching was not verified against the runtime; do not assume it is disabled unless prefix_cache is 'disabled'."
+  },
+  "metric_provenance": {
+    "latency_p50_seconds": "synthetic",
+    "latency_p95_seconds": "synthetic",
+    "latency_mean_seconds": "synthetic",
+    "throughput_aggregate_median_tps": "synthetic",
+    "ttft_p50_seconds": "unavailable",
+    "ttft_p95_seconds": "unavailable",
+    "output_tokens_total": "synthetic"
+  },
+  "warnings": [],
+  "summary": {
+    "request_count": 1,
+    "latency_p50_seconds": 0.25,
+    "latency_p95_seconds": 0.25,
+    "latency_mean_seconds": 0.25,
+    "throughput_aggregate_median_tps": 32.0,
+    "ttft_p50_seconds": null,
+    "ttft_p95_seconds": null,
+    "output_tokens_total": 8,
+    "early_eos_count": 0,
+    "incomplete_trial_count": 0
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "wall_seconds": 0.25,
+      "aggregate_throughput_tps": 32.0,
+      "incomplete": false,
+      "requests": [
+        {
+          "request_id": "1-0",
+          "trial": 1,
+          "latency_seconds": 0.25,
+          "ttft_seconds": null,
+          "output_token_count": 8,
+          "prompt_token_count": 16,
+          "status": "ok",
+          "error": null,
+          "finish_reason": "length",
+          "early_eos": false
+        }
+      ]
+    }
+  ]
+}

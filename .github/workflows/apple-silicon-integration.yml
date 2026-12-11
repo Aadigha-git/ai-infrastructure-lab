@@ -1,0 +1,357 @@
+name: Apple Silicon Metal integration
+
+# Optional live vLLM-Metal validation on a self-hosted Apple Silicon runner.
+# Completely independent of Linux CI (ci.yml). Never required for PR merge unless
+# you deliberately add this workflow as a required check (not recommended unless
+# runners are always online and ENABLE_APPLE_SILICON_INTEGRATION=true).
+#
+# Gates:
+#   1) Repository variable ENABLE_APPLE_SILICON_INTEGRATION=true
+#   2) workflow_dispatch or a published GitHub Release
+#   3) Self-hosted runner labels: self-hosted, macOS, ARM64, apple-silicon-metal
+#   4) Runner env LOCAL_INFERENCE_METAL_READY=1 + working vLLM-Metal + model
+#
+# Failure semantics:
+#   - Disabled / not_run: metal-conclusion fails (workflow is not a Metal pass).
+#   - Missing runner / live failure / cleanup failure: metal-conclusion fails.
+#   - Workflow succeeds only when the live self-hosted job fully succeeds
+#     (preflight + deploy + smoke + benchmark + successful stop).
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-silicon-integration-${{ github.event.release.tag_name || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Loopback-only; no public inference endpoint.
+  LOCAL_INFERENCE_HOST: 127.0.0.1
+  LOCAL_INFERENCE_PROFILE: development
+  LOCAL_INFERENCE_RUNTIME: vllm-metal
+
+jobs:
+  configure:
+    name: Gate Apple Silicon Metal integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run_metal: ${{ steps.gate.outputs.run_metal }}
+    steps:
+      - name: Evaluate repository variable
+        id: gate
+        run: |
+          set -euo pipefail
+          enabled="${{ vars.ENABLE_APPLE_SILICON_INTEGRATION }}"
+          if [ "${enabled}" = "true" ]; then
+            echo "run_metal=true" >> "$GITHUB_OUTPUT"
+            echo "Apple Silicon Metal integration is enabled."
+          else
+            echo "run_metal=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::ENABLE_APPLE_SILICON_INTEGRATION is not true."
+            echo "This workflow run will NOT perform or claim Metal validation."
+          fi
+
+  metal-not-enabled:
+    name: Metal validation not configured
+    needs: configure
+    if: needs.configure.outputs.run_metal != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Record that Metal was not validated
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          payload = {
+              "metal_validation": "not_run",
+              "reason": "ENABLE_APPLE_SILICON_INTEGRATION is not true",
+              "note": (
+                  "Do not treat this workflow conclusion as successful Metal CI. "
+                  "metal-conclusion fails for not_run."
+              ),
+          }
+          Path("reports/apple-silicon-gate.json").write_text(
+              json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(payload, indent=2))
+          PY
+          echo "::warning::Metal validation did not run (repository variable disabled)."
+          echo "Skipped/disabled Metal jobs must not be interpreted as Metal success."
+
+      - name: Upload gate report
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: apple-silicon-metal-not-run
+          path: reports/apple-silicon-gate.json
+          if-no-files-found: error
+          retention-days: 14
+
+  apple-silicon-metal:
+    name: Live vLLM-Metal on self-hosted Apple Silicon
+    needs: configure
+    if: needs.configure.outputs.run_metal == 'true'
+    # Explicit self-hosted labels — register the runner with these exact labels.
+    runs-on: [self-hosted, macOS, ARM64, apple-silicon-metal]
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@0c5e2b8115b80b4c7c5ddf6ffdd634974642d182 # v5.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            uv.lock
+            **/pyproject.toml
+          python-version: "3.12"
+
+      - name: Install platform dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p reports logs results/benchmarks
+          uv sync --locked --all-groups
+
+      - name: Fail-closed preflight (runner, config, vLLM-Metal version)
+        id: preflight
+        run: |
+          set -euo pipefail
+          if [ "${LOCAL_INFERENCE_METAL_READY:-}" != "1" ]; then
+            echo "::error::LOCAL_INFERENCE_METAL_READY must be 1 on this self-hosted runner."
+            echo "Do not treat a missing runtime as successful Metal validation."
+            exit 1
+          fi
+          uv run python scripts/apple_silicon_preflight.py
+
+      - name: Deploy inference server (readiness)
+        id: deploy
+        run: |
+          set -euo pipefail
+          uv run python -m local_inference_platform --json deploy \
+            | tee reports/apple-silicon-deploy.json
+          status="$(python3 -c 'import json,sys; print(json.load(open("reports/apple-silicon-deploy.json"))["status"])')"
+          if [ "$status" != "ready" ] && [ "$status" != "already_running" ]; then
+            echo "::error::Deploy did not reach ready (status=$status)"
+            exit 1
+          fi
+
+      - name: OpenAI-compatible smoke test
+        id: smoke
+        run: |
+          set -euo pipefail
+          uv run python -m local_inference_platform --json smoke-test \
+            | tee reports/apple-silicon-smoke.json
+          status="$(python3 -c 'import json,sys; print(json.load(open("reports/apple-silicon-smoke.json"))["status"])')"
+          if [ "$status" != "passed" ]; then
+            echo "::error::Smoke test did not pass (status=$status)"
+            exit 1
+          fi
+
+      - name: Short bounded benchmark
+        id: bench
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          # Bound wall clock and workload; writes under results/benchmarks/.
+          uv run python -m local_inference_platform --json benchmark run \
+            --concurrency 1 \
+            --trials 1 \
+            --warmup 0 \
+            --prompt-chars 128 \
+            --output-tokens 32 \
+            --timeout-seconds 120 \
+            --no-stream \
+            --results-dir results/benchmarks \
+            | tee reports/apple-silicon-benchmark.json
+          status="$(python3 -c 'import json,sys; print(json.load(open("reports/apple-silicon-benchmark.json"))["status"])')"
+          if [ "$status" != "passed" ]; then
+            echo "::error::Benchmark did not pass (status=$status)"
+            exit 1
+          fi
+
+      - name: Stop inference server (always)
+        id: cleanup
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          set +e
+          uv run python -m local_inference_platform --json stop \
+            | tee reports/apple-silicon-stop.json
+          stop_rc=$?
+          set -e
+          if [ "$stop_rc" -ne 0 ]; then
+            echo "::error::Cleanup stop failed (exit=${stop_rc}). Not a clean deployment."
+            exit "$stop_rc"
+          fi
+          status="$(python3 -c 'import json; print(json.load(open("reports/apple-silicon-stop.json"))["status"])')"
+          if [ "$status" != "stopped" ] && [ "$status" != "not_running" ]; then
+            echo "::error::Cleanup stop reported status=${status}. Not a clean deployment."
+            exit 1
+          fi
+          echo "Cleanup stop succeeded (status=${status})."
+
+      - name: Write integration summary
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          reports = Path("reports")
+
+          def load(name):
+              path = reports / name
+              if not path.exists():
+                  return None
+              try:
+                  return json.loads(path.read_text(encoding="utf-8"))
+              except Exception as exc:  # noqa: BLE001
+                  return {"error": str(exc)}
+
+          preflight = load("apple-silicon-preflight.json")
+          deploy = load("apple-silicon-deploy.json")
+          smoke = load("apple-silicon-smoke.json")
+          benchmark = load("apple-silicon-benchmark.json")
+          stop = load("apple-silicon-stop.json")
+
+          deploy_ok = isinstance(deploy, dict) and deploy.get("status") in {
+              "ready",
+              "already_running",
+          }
+          smoke_ok = isinstance(smoke, dict) and smoke.get("status") == "passed"
+          bench_ok = isinstance(benchmark, dict) and benchmark.get("status") == "passed"
+          stop_ok = isinstance(stop, dict) and stop.get("status") in {
+              "stopped",
+              "not_running",
+          }
+          preflight_ok = isinstance(preflight, dict) and preflight.get("status") == "passed"
+
+          if preflight_ok and deploy_ok and smoke_ok and bench_ok and stop_ok:
+              metal_validation = "passed"
+          elif preflight is None and deploy is None:
+              metal_validation = "failed"
+          else:
+              metal_validation = "failed"
+
+          summary = {
+              "metal_validation": metal_validation,
+              "step_outcomes": {
+                  "preflight": os.environ.get("PREFLIGHT_OUTCOME", ""),
+                  "deploy": os.environ.get("DEPLOY_OUTCOME", ""),
+                  "smoke": os.environ.get("SMOKE_OUTCOME", ""),
+                  "bench": os.environ.get("BENCH_OUTCOME", ""),
+                  "cleanup": os.environ.get("CLEANUP_OUTCOME", ""),
+              },
+              "preflight": preflight,
+              "deploy": deploy,
+              "smoke": smoke,
+              "benchmark": benchmark,
+              "stop": stop,
+              "note": (
+                  "passed requires preflight + deploy ready + smoke passed + "
+                  "benchmark passed + successful stop. Cleanup failures are not "
+                  "a clean deployment."
+              ),
+          }
+          (reports / "apple-silicon-integration-summary.json").write_text(
+              json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(summary, indent=2))
+          PY
+        env:
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
+          DEPLOY_OUTCOME: ${{ steps.deploy.outcome }}
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+          BENCH_OUTCOME: ${{ steps.bench.outcome }}
+          CLEANUP_OUTCOME: ${{ steps.cleanup.outcome }}
+
+      - name: Upload Metal integration artifacts
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: apple-silicon-metal-integration
+          path: |
+            reports/
+            logs/
+            results/benchmarks/
+          if-no-files-found: warn
+          retention-days: 14
+
+  metal-conclusion:
+    name: Conclude Metal validation result
+    needs: [configure, apple-silicon-metal, metal-not-enabled]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Distinguish not_run, failed, and passed
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          run_metal="${{ needs.configure.outputs.run_metal }}"
+          live_result="${{ needs.apple-silicon-metal.result }}"
+          gate_result="${{ needs.metal-not-enabled.result }}"
+
+          if [ "${run_metal}" != "true" ]; then
+            outcome="not_run"
+          elif [ "${live_result}" = "success" ]; then
+            outcome="passed"
+          else
+            outcome="failed"
+          fi
+
+          python3 - <<PY
+          import json
+          from pathlib import Path
+          payload = {
+              "metal_validation": "${outcome}",
+              "run_metal": "${run_metal}",
+              "apple_silicon_metal_result": "${live_result}",
+              "metal_not_enabled_result": "${gate_result}",
+              "note": (
+                  "Workflow success requires metal_validation=passed. "
+                  "not_run and failed are not successful Metal validation."
+              ),
+          }
+          Path("reports/apple-silicon-metal-conclusion.json").write_text(
+              json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(payload, indent=2))
+          PY
+
+          echo "metal_validation=${outcome}"
+          if [ "${outcome}" = "passed" ]; then
+            echo "Live Apple Silicon Metal integration passed."
+            exit 0
+          fi
+          if [ "${outcome}" = "not_run" ]; then
+            echo "::error::Metal validation did not run (metal_validation=not_run)."
+            echo "A disabled or skipped integration is not a successful Metal validation."
+            exit 1
+          fi
+          echo "::error::Apple Silicon Metal integration failed (live result=${live_result})."
+          echo "A skipped, cancelled, failed, or incomplete Metal job is not a successful Metal validation."
+          exit 1
+
+      - name: Upload Metal conclusion
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: apple-silicon-metal-conclusion
+          path: reports/apple-silicon-metal-conclusion.json
+          if-no-files-found: error
+          retention-days: 14
